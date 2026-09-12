@@ -75,6 +75,7 @@ const ruleProviders = {
 const rules = [
 
   // 自定义 强直连
+  "DOMAIN,api.pie-xian.com,全局直连", // api.pie-xian.com
   "PROCESS-NAME,cs2.exe,全局直连", // CS2
 
   // 自定义 强代理
@@ -122,8 +123,42 @@ const rules = [
   "MATCH,漏网之鱼"
 ];
 
-// 过滤节点名称中的关键词：默认仅保留常用地区及城市别名节点，并排除套餐说明、过期提醒、测试/试用等无意义条目
-const nodeFilterRegex = "^(?=.*(香港|HK|Hong Kong|HongKong|日本|JP|Japan|东京|大阪|台湾|TW|Taiwan|台北|新加坡|SG|Singapore|狮城|美国|US|United States|USA|洛杉矶))(?!.*(官网|套餐|流量|异常|剩余|到期|过期|说明|提示|测试|试用|客服|工单|反馈|群|TG|订阅|倍率|2x|3x|4x)).*$";
+// 过滤节点名称中的关键词：覆盖全球主要地区（港澳台、亚太、欧洲、美洲、中东非洲等）及常用国旗Emoji、主要城市别名
+// 排除套餐说明、过期提醒、测试/试用等无意义条目
+const filterRegions = [
+  // 港澳台 & 东亚
+  // "香港|HK|Hong Kong|HongKong|HKG|🇭🇰",
+  // "澳门|MO|Macau|Macao|🇲🇴",
+  // "台湾|TW|Taiwan|台北|新北|台中|高雄|🇹🇼",
+  "日本|JP|Japan|东京|大阪|埼玉|福冈|名古屋|Tokyo|Osaka|🇯🇵",
+  "韩国|KR|Korea|South Korea|KOR|首尔|Seoul|🇰🇷",
+
+  // 东南亚 & 南亚
+  "新加坡|SG|Singapore|狮城|🇸🇬",
+  "马来西亚|大马|MY|Malaysia|吉隆坡|Kuala Lumpur|🇲🇾",
+  "泰国|TH|Thailand|曼谷|Bangkok|🇹🇭",
+  "越南|VN|Vietnam|胡志明|河内|Ho Chi Minh|Hanoi|🇻🇳",
+  "菲律宾|PH|Philippines|马尼拉|Manila|🇵🇭",
+  "印尼|印度尼西亚|ID|Indonesia|雅加达|Jakarta|🇮🇩",
+  "印度|India|孟买|德里|Mumbai|Delhi|🇮🇳",
+
+  // 大洋洲
+  "澳大利亚|澳洲|AU|Australia|悉尼|墨尔本|布里斯班|珀斯|Sydney|Melbourne|Brisbane|Perth|🇦🇺",
+  "新西兰|NZ|New Zealand|奥克兰|Auckland|🇳🇿",
+
+  // 北美洲
+  "美国|US|United States|USA|洛杉矶|旧金山|硅谷|西雅图|芝加哥|纽约|达拉斯|迈阿密|圣何塞|凤凰城|波特兰|华盛顿|拉斯维加斯|Los Angeles|San Jose|Silicon Valley|Seattle|Chicago|New York|Dallas|Miami|San Francisco|🇺🇸",
+  "加拿大|CA|Canada|多伦多|温哥华|蒙特利尔|渥太华|Toronto|Vancouver|Montreal|Ottawa|🇨🇦",
+  "墨西哥|MX|Mexico|🇲🇽"
+];
+
+// 排除关键词：套餐说明、过期提醒、测试/试用等无意义条目
+const excludeKeywords = [
+  "官网", "套餐", "流量", "异常", "剩余", "到期", "过期", "说明", "提示",
+  "测试", "试用", "客服", "工单", "反馈", "群", "TG", "订阅", "倍率", "2x", "3x", "4x"
+];
+
+const nodeFilterRegex = `^(?=.*(${filterRegions.join("|")}))(?!.*(${excludeKeywords.join("|")})).*$`;
 
 // URL-Test 代理组通用配置
 const urlTestGroupBaseOption = {
