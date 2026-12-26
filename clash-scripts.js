@@ -75,7 +75,6 @@ const ruleProviders = {
 const rules = [
 
   // 自定义 强直连
-  "DOMAIN,api.pie-xian.com,全局直连", // api.pie-xian.com
   "PROCESS-NAME,cs2.exe,全局直连", // CS2
 
   // 自定义 强代理
@@ -163,8 +162,8 @@ const nodeFilterRegex = `^(?=.*(${filterRegions.join("|")}))(?!.*(${excludeKeywo
 // URL-Test 代理组通用配置
 const urlTestGroupBaseOption = {
   "interval": 300,
-  "timeout": 3000,
-  "url": "https://www.google.com/generate_204",
+  "timeout": 5000,
+  "url": "https://www.gstatic.com/generate_204",
   "lazy": true,
   "max-failed-times": 3,
   "hidden": false,
